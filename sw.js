@@ -2,7 +2,7 @@
    Network-First for HTML/JS/Manifest so clinical dose updates reach users immediately
    when online, with full cache fallback when offline. */
 
-const CACHE_VERSION = 'phc-peds-v8';
+const CACHE_VERSION = 'phc-peds-v9';
 
 const CORE_ASSETS = [
   './',

@@ -32,7 +32,7 @@
     'Antihistamines': '🤧',
     'Cough & Cold': '🤒',
     'ENT': '👂',
-    'GI': '🏥',
+    'GI': '💧',
     'Antibiotics': '💊',
     'Pain/Fever': '🌡️',
     'Vitamins': '🧴'
