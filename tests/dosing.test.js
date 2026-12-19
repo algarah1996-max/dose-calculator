@@ -165,6 +165,35 @@ test('Fenistil enforces strict SmPC age caps even in heavy children', () => {
   assert.match(D.calcDose(fen, 132, 50).regimens[0].doseText, /20 drops TID/);
 });
 
+test('Metoclopramide IM is contraindicated <1y, uses 0.1-0.15 mg/kg with 2-decimal mL and strict caps', () => {
+  const metoc = medById('metoc_im');
+  const conc = metoc.conc[0]; // 5 mg/mL (10 mg/2mL)
+
+  // Strictly blocked <1 year
+  assert.equal(D.calcDose(metoc, 0, 3.5).status, 'bad');
+  assert.equal(D.calcDose(metoc, 11, 9).status, 'bad');
+
+  // 10 kg (1y): 1.0–1.5 mg = 0.20–0.30 mL; max daily 5.0 mg/day
+  const res10 = D.calcDose(metoc, 12, 10);
+  assert.equal(res10.status, 'warn');
+  assert.equal(res10.regimens[0].mgLow, 1);
+  assert.equal(res10.regimens[0].mgHigh, 1.5);
+  assert.equal(D.computeRegimenMl(res10.regimens[0], conc).mlText, '0.20–0.30 mL');
+  assert.match(res10.dailyMaxText, /5\.0 mg\/day/);
+
+  // 20 kg (6y): 2.0–3.0 mg = 0.40–0.60 mL; max daily 10.0 mg/day
+  const res20 = D.calcDose(metoc, 72, 20);
+  assert.equal(D.computeRegimenMl(res20.regimens[0], conc).mlText, '0.40–0.60 mL');
+  assert.match(res20.dailyMaxText, /10\.0 mg\/day/);
+
+  // 80 kg (16y): capped at 10 mg/dose (1.60–2.00 mL) and 30.0 mg/day
+  const res80 = D.calcDose(metoc, 192, 80);
+  assert.equal(res80.regimens[0].mgLow, 8);
+  assert.equal(res80.regimens[0].mgHigh, 10);
+  assert.equal(D.computeRegimenMl(res80.regimens[0], conc).mlText, '1.60–2.00 mL');
+  assert.match(res80.dailyMaxText, /30\.0 mg\/day/);
+});
+
 test('Domperidone is strictly restricted to >=12y AND >=35 kg', () => {
   const dom = medById('dom');
   assert.equal(D.calcDose(dom, 120, 40).status, 'bad'); // <12y

@@ -11,7 +11,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const APP_REVIEW_DATE = '2026-12-19';
 
   const CATS = [
@@ -417,6 +417,23 @@
       note: '1–11mo: 2.5 mL BID | 1–4y: 2.5–10 mL BID | 5–17y: 5–20 mL BID. Titrate to 1–2 soft stools/day.',
       tips: 'Onset 24–48h. Encourage fluids and dietary fiber.',
       se: 'Flatulence, abdominal cramping'
+    },
+    {
+      id: 'metoc_im',
+      cat: 'GI',
+      nm: 'Metoclopramide IM (10 mg/2mL)',
+      sn: 'Metoclopramide IM',
+      was: false,
+      ind: '⚠️ 2nd-line ONLY (established PONV / delayed CINV; NOT routine AGE vomiting — prefer ORS + Ondansetron)',
+      ci: '<1 year (STRICTLY CONTRAINDICATED), GI obstruction/perforation/hemorrhage, pheochromocytoma, epilepsy, history of tardive dyskinesia',
+      mth: 'metoc_im',
+      minM: 12,
+      maxM: 216,
+      frq: 'q8h PRN (min 6h interval, max 3 doses/day) • MAX 5 days',
+      note: '1–18y: 0.1–0.15 mg/kg/dose IM (max 10 mg/dose). Max daily: 0.5 mg/kg/day (max 30 mg/day). Min 6h between doses even if vomited. Draw <1 mL doses with 1 mL syringe.',
+      tips: '⚠️ HIGH RISK of acute dystonic reactions / oculogyric crisis in children & young adults. Reserve as 2nd-line; keep diphenhydramine/anticholinergic available. (If IV given instead, inject slowly over ≥3 min.)',
+      se: 'Acute dystonia (EPS), oculogyric crisis, drowsiness, restlessness, methemoglobinemia (infants)',
+      conc: [{ id: '5mgml', l: '10 mg/2mL ampoule (5 mg/mL)', c: 5 }]
     },
     {
       id: 'dom',
@@ -1153,6 +1170,30 @@
         status: 'warn',
         badge: 'Ref',
         regimens: [{ doseText: `${txt} (titrate to soft stool)`, mlMode: 'none' }]
+      };
+    }
+
+    if (m === 'metoc_im') {
+      const loRaw = 0.1 * w;
+      const hiRaw = 0.15 * w;
+      const lo = Math.min(loRaw, 10);
+      const hi = Math.min(hiRaw, 10);
+      const maxDaily = Math.min(0.5 * w, 30);
+      const capped = hiRaw > 10;
+      const doseStr = fmtRangeMg(lo, hi, 'mg IM', 1);
+      return {
+        status: 'warn',
+        badge: capped ? '⚠️ Max cap' : '⚠️ 2nd-line / EPS',
+        regimens: [{
+          label: '2nd-line IM (0.1–0.15 mg/kg)',
+          doseText: `${doseStr}${capped ? ' (max 10 mg)' : ''}`,
+          mgLow: lo,
+          mgHigh: hi,
+          capped,
+          mlMode: 'exact2'
+        }],
+        dailyMaxText: `Max daily: ${fmtMg(maxDaily, 1)} mg/day (0.5 mg/kg/d; max 30 mg/d) • Min 6h interval`,
+        warning: '⚠️ High EPS / acute dystonia risk in children. Strictly 2nd-line (prefer ORS + Ondansetron for AGE). Draw <1 mL in a 1 mL syringe.'
       };
     }
 
